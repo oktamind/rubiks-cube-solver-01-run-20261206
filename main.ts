@@ -756,11 +756,14 @@ function search(maxLen: number, limit: number): number[] | null {
   return S_best;
 }
 
-// One search call charged against the per-cube node pool.
+// One search call charged against the per-cube node pool. Returns the
+// solution this call found, or null when it found nothing shorter than
+// the best already known (so callers can tell a fresh find from a stale best).
 function searchPool(maxLen: number, limit: number): number[] | null {
-  const r = search(maxLen, Math.min(limit, Math.max(0, S_pool)));
+  const before = S_best;
+  search(maxLen, Math.min(limit, Math.max(0, S_pool)));
   S_pool -= S_nodes;
-  return r;
+  return S_best === before ? null : S_best;
 }
 
 function solveCube(): number[] | null {
@@ -778,7 +781,7 @@ function solveCube(): number[] | null {
     let target = best.length - 1;
     while (target >= 17 && S_pool > 0) {
       const cand = searchPool(target, 600000);
-      if (cand !== null && cand.length < best.length) { best = cand; target = cand.length - 1; }
+      if (cand !== null) { best = cand; target = cand.length - 1; }
       else break;
     }
   }
